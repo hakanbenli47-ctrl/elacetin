@@ -24,7 +24,7 @@ Yerel demo admin kullanıcı adı `benli kuruyemiş`, şifre `123456`; canlı su
 
 ## Google ile giriş
 
-Google Cloud Console'da **OAuth istemci kimliği** (web uygulaması) oluşturun. `GOOGLE_CLIENT_ID` ve `GOOGLE_CLIENT_SECRET` ekleyin; izinli yönlendirme adreslerine `https://selinay.vercel.app/api/google/callback` (ya da kullandığınız alan adı) ve yerel test için `http://localhost:3000/api/google/callback` adreslerini tanımlayın. OAuth kimlik doğrulaması gerçek Google imzalı kimlik tokenı üzerinden yapılır. Anahtarlar girilene kadar Google giriş butonu devre dışıdır.
+Google Cloud Console'da **OAuth istemci kimliği** (web uygulaması) oluşturun. `GOOGLE_CLIENT_ID` ve `GOOGLE_CLIENT_SECRET` ekleyin; izinli yönlendirme adreslerine `https://www.benlikuruyemis.com.tr/api/google/callback` ve yerel test için `http://localhost:3000/api/google/callback` adreslerini tanımlayın. OAuth kimlik doğrulaması gerçek Google imzalı kimlik tokenı üzerinden yapılır. Anahtarlar girilene kadar Google giriş butonu devre dışıdır.
 
 ## Ürün yönetimi
 
@@ -43,7 +43,7 @@ Mevcut ürün fotoğrafları temsilîdir. Ürün fiyatları, gerçek görselleri
 Vercel → elacetin → Settings → Environment Variables → **Production** içinde aşağıdaki değişkenler eksiksiz bulunmalı; ardından Production yeniden dağıtılmalı.
 
 - Yönetici: `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `AUTH_SECRET`. Kullanıcı adı `benli kuruyemiş` olarak seçilebilir. Canlı yönetici hesabında **123456 kullanmayın**; bunun yerine uzun, benzersiz bir parola belirleyin. `AUTH_SECRET` için de rastgele üretilmiş en az 32 karakter kullanın.
-- Google: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, aynı `AUTH_SECRET`. Google Cloud → OAuth Clients → Web Application. Allowed JavaScript origin: `https://selinay.vercel.app`. Authorized redirect URI: `https://selinay.vercel.app/api/google/callback`. İsterseniz `GOOGLE_REDIRECT_URI` değişkenini aynı callback adresiyle tanımlayın.
+- Google: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, aynı `AUTH_SECRET`. Google Cloud → OAuth Clients → Web Application. Allowed JavaScript origin: `https://www.benlikuruyemis.com.tr`. Authorized redirect URI: `https://www.benlikuruyemis.com.tr/api/google/callback`. İsterseniz `GOOGLE_REDIRECT_URI` değişkenini aynı callback adresiyle tanımlayın.
 
 Google kimliği için OAuth consent screen düzgün yapılandırılmalı ve test aşamasındaki uygulamada kullanıcı e-postası test kullanıcıları listesine eklenmeli. Google Client Secret ve gerçek admin şifresini GitHub'a commit etmeyin.
 
