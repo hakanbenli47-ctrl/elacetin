@@ -3,7 +3,7 @@ import "./globals.css";
 import ConsentAnalytics from "@/components/ConsentAnalytics";
 import { SITE_URL } from "@/lib/site";
 
-const description = "Antalya merkezli Benli Kuruyemiş'te Antep fıstığı, kaju, fındık, badem, leblebi, çekirdek, kuru meyve ve karışık çerez çeşitleri. 250 g, 500 g, 1 kg ve 5 kg paket seçin; siparişinizi WhatsApp ile kolayca verin, PTT Kargo ile kapınıza gelsin.";
+const description = "Antalya merkezli Benli Kuruyemiş'te Antep fıstığı, kaju, fındık, badem, leblebi, çekirdek, kuru meyve ve karışık çerez çeşitleri. 250 g, 500 g, 1 kg ve 5 kg paket seçin; siparişinizi WhatsApp ile kolayca verin. Antalya içi kendi servisimizle 24 saatte teslim, diğer illere PTT Kargo.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -44,13 +44,13 @@ export const metadata: Metadata = {
     url: "/",
     siteName: "Benli Kuruyemiş",
     title: "Benli Kuruyemiş | Antalya Kuruyemiş, Kuru Meyve ve Çerez",
-    description: "Antalya merkezli Benli Kuruyemiş: Antep fıstığı, kaju, fındık, kuru meyve ve karışık çerez. Gramajını seç, siparişini WhatsApp ile ver.",
+    description: "Antalya merkezli Benli Kuruyemiş: Antep fıstığı, kaju, fındık, kuru meyve ve karışık çerez. Antalya içi 24 saatte teslim, WhatsApp ile kolay sipariş.",
     images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "Benli Kuruyemiş – Antalya kuruyemiş, kuru meyve ve çerez" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Benli Kuruyemiş | Antalya Kuruyemiş",
-    description: "Antalya merkezli Benli Kuruyemiş: fıstık, kaju, fındık, kuru meyve ve karışık çerez. WhatsApp ile kolay sipariş.",
+    description: "Antalya merkezli Benli Kuruyemiş: fıstık, kaju, fındık, kuru meyve ve karışık çerez. Antalya içi 24 saatte teslim.",
     images: ["/og-image.png"],
   },
   formatDetection: { telephone: true },

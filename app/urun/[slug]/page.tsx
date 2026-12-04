@@ -29,7 +29,7 @@ export async function generateMetadata({params}:Props):Promise<Metadata>{
  const p=found.product,{prices}=priceTable(p,campaignPercentFor(p,found.shop));
  const kg=prices["1000"];
  const text=p.cardNote||p.description||`${p.name} Benli Kuruyemiş'te.`;
- const description=clip(`${p.name}${kg!==null?" 1 kg "+money(kg):""}. ${text} Antalya'dan PTT Kargo ile gönderim, WhatsApp ile kolay sipariş.`,158);
+ const description=clip(`${p.name}${kg!==null?" 1 kg "+money(kg):""}. ${text} Antalya içi 24 saatte teslim, WhatsApp ile kolay sipariş.`,158);
  const image=absoluteImage(p.image);
  return {
   title:`${p.name} | Antalya ${p.category} - Benli Kuruyemiş`,
@@ -84,7 +84,7 @@ export default async function ProductPage({params}:Props){
     {(p.cardNote||p.description)&&<p className="sp-lead">{p.cardNote||p.description}</p>}
     <p className={"sp-stock "+(p.stock>0?"in":"out")}>{p.stock>0?"● Stokta":"Stokta yok"}{percent>0&&<> · <b>%{percent} kampanya indirimi</b></>}{(p.discount5kg||0)>0&&<> · 5 kg pakette %{p.discount5kg} avantaj</>}</p>
     <ProductBuyBox productId={p.id} slug={p.slug} name={p.name} stock={p.stock} prices={prices} originals={originals}/>
-    <ul className="sp-perks"><li>250 g, 500 g, 1 kg ve 5 kg paket seçenekleri</li><li>Antalya&apos;dan PTT Kargo ile gönderim; kargo ücreti sepette gösterilir</li><li>Sipariş WhatsApp üzerinden teyit edilir, online ödeme alınmaz</li></ul>
+    <ul className="sp-perks"><li>250 g, 500 g, 1 kg ve 5 kg paket seçenekleri</li><li>Antalya içi kendi servisimizle 24 saatte teslim</li><li>Diğer illere PTT Kargo ile gönderim; kargo ücreti sepette gösterilir</li><li>Sipariş WhatsApp üzerinden teyit edilir, online ödeme alınmaz</li></ul>
    </div>
   </article>
   <section className="sp-details">
