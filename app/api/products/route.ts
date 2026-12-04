@@ -2,9 +2,15 @@ import { NextRequest, NextResponse } from "next/server";
 import { isAdmin } from "@/lib/auth";
 import { listProducts, saveProduct, ephemeral } from "@/lib/db";
 import { parseProduct } from "@/lib/validate";
+import { publicProducts } from "@/lib/public-products";
 export const runtime="nodejs";export const dynamic="force-dynamic";
 export async function GET(request:NextRequest){
- try{const admin=isAdmin(request);return NextResponse.json({products:await listProducts(admin && request.nextUrl.searchParams.get("all")==="1"),ephemeral},{headers:{"Cache-Control":"no-store"}});}
+ try{
+  const admin=isAdmin(request),all=admin&&request.nextUrl.searchParams.get("all")==="1";
+  const products=await listProducts(all);
+  // Ziyaretçilere giden listede yüklenmiş fotoğraflar önbelleğe alınabilen adreslere çevrilir; yönetim paneli orijinal veriyi alır.
+  return NextResponse.json({products:all?products:publicProducts(products),ephemeral},{headers:{"Cache-Control":"no-store"}});
+ }
  catch(e){const msg=e instanceof Error&&e.message.startsWith("Supabase veritabanı hatası")?e.message:"Ürünler yüklenemedi.";return NextResponse.json({error:msg},{status:500});}
 }
 export async function POST(request:NextRequest){

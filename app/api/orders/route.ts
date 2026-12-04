@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isAdmin } from "@/lib/auth";
-import { listOrders, productById, saveOrder, ephemeral } from "@/lib/db";
+import { listOrders, ordersSince, productById, saveOrder, ephemeral } from "@/lib/db";
 import type { Order } from "@/lib/types";
 import { getShopSettings } from "@/lib/shop-db";
 import { quoteCart } from "@/lib/shop";
@@ -17,10 +17,17 @@ export async function POST(request:NextRequest){
  const prev=rate.get(ip);const curr=prev&&now-prev.time<3600000?prev:{count:0,time:now};
  if(curr.count>=12)return NextResponse.json({error:"Çok sık sipariş talebi gönderildi."},{status:429});
  try{
- const data=await request.json() as {name?:unknown;phone?:unknown;email?:unknown;address?:unknown;note?:unknown;items?:unknown;payment?:unknown;couponCode?:unknown};
+ const data=await request.json() as {name?:unknown;phone?:unknown;email?:unknown;address?:unknown;note?:unknown;items?:unknown;payment?:unknown;couponCode?:unknown;legalAccepted?:unknown};
+ if(data.legalAccepted!==true)return NextResponse.json({error:"Devam etmek için ön bilgilendirme formunu ve mesafeli satış sözleşmesini onaylayın."},{status:400});
  const str=(v:unknown,max:number)=>typeof v==="string"?v.trim().slice(0,max):"";
  const name=str(data.name,90);const phone=str(data.phone,30);const email=str(data.email,140);const address=str(data.address,500);const note=str(data.note,400);const payment=str(data.payment,50);
  if(name.length<2||!/^[+0-9\s()-]{10,20}$/.test(phone)||!Array.isArray(data.items)||data.items.length<1||data.items.length>35)return NextResponse.json({error:"Ad, telefon ve sepet bilgilerini kontrol edin."},{status:400});
+ // Kalıcı sınır: Vercel'de bellek her sunucuda ayrı olduğundan aynı telefonla saatlik talep sayısı veritabanından kontrol edilir.
+ const phoneDigits=phone.replace(/\D/g,"").slice(-10);
+ try{
+  const recent=await ordersSince(new Date(now-3600000).toISOString());
+  if(recent.filter(o=>typeof o.phone==="string"&&o.phone.replace(/\D/g,"").slice(-10)===phoneDigits).length>=5)return NextResponse.json({error:"Bu telefon numarasıyla son bir saatte çok fazla sipariş talebi oluşturuldu. Lütfen WhatsApp hattımızdan bize yazın."},{status:429});
+ }catch{/* Sınır kontrolü okunamazsa sipariş akışı engellenmez. */}
  const lines:{productId:string;weight:string;qty:number}[]=[];
  const selectedProducts=new Map<string,Awaited<ReturnType<typeof productById>>>(); 
  for(const raw of data.items){
@@ -46,7 +53,7 @@ export async function POST(request:NextRequest){
  try{
   finalQuote=quoteCart(lines,reservation.products,settings,couponCode);
   if(finalQuote.total===null)throw new StockUnavailable("Sepetteki ürünün satış fiyatı güncellendi. Lütfen sepetinizi kontrol edin.");
- const order:Order={id:"BN-"+crypto.randomUUID().slice(0,8).toUpperCase(),createdAt:new Date().toISOString(),name,phone,email,address,note,status:"whatsapp_bekleniyor",items:finalQuote.items,total:finalQuote.total,subtotal:finalQuote.subtotal,originalSubtotal:finalQuote.originalSubtotal,packageDiscount:finalQuote.packageDiscount,campaignDiscount:finalQuote.campaignDiscount,basketDiscount:finalQuote.basketDiscount,discountReason:finalQuote.discountReason,shippingFee:finalQuote.shippingFee,freeShipping:finalQuote.freeShipping,couponCode:quote.couponApplied?couponCode:"",carrier:"PTT Kargo",trackingNo:"",payment:payment||"WhatsApp ile görüşülecek",source:"web",stockReserved:true};
+ const order:Order={id:"BN-"+crypto.randomUUID().slice(0,8).toUpperCase(),createdAt:new Date().toISOString(),name,phone,email,address,note,status:"whatsapp_bekleniyor",items:finalQuote.items,total:finalQuote.total,subtotal:finalQuote.subtotal,originalSubtotal:finalQuote.originalSubtotal,packageDiscount:finalQuote.packageDiscount,campaignDiscount:finalQuote.campaignDiscount,basketDiscount:finalQuote.basketDiscount,discountReason:finalQuote.discountReason,shippingFee:finalQuote.shippingFee,freeShipping:finalQuote.freeShipping,couponCode:quote.couponApplied?couponCode:"",carrier:"PTT Kargo",trackingNo:"",payment:payment||"WhatsApp ile görüşülecek",source:"web",stockReserved:true,legalAcceptedAt:new Date().toISOString()};
   await saveOrder(order);
   savedOrderId=order.id;
  }catch(e){

@@ -1,0 +1,11 @@
+/* Ana sayfaya eklenen küçük bileşenler: sipariş onay kutusu, alt bilgi bağlantıları, ürün sayfası bağlantısı. */
+.bn-legal-consent{display:flex;gap:10px;align-items:flex-start;margin:16px 0 4px;padding:13px 14px;background:#f4f7f1;border:1px solid #dfe8da;border-radius:10px;font-size:12px;line-height:1.65;color:#3d5a45;cursor:pointer;text-align:left}
+.bn-legal-consent input{width:18px;height:18px;margin:1px 0 0;flex:0 0 auto;accent-color:#1d3928;cursor:pointer}
+.bn-legal-consent a{color:#1d5a35;font-weight:700;text-decoration:underline}
+.bn-footer-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 40px;max-width:1700px;margin:20px auto 0;padding:22px 0 6px;border-top:1px solid rgba(245,237,220,.12)}
+.bn-footer-links div{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;font-size:12px}
+.bn-footer-links strong{flex-basis:100%;font-size:10px;letter-spacing:.16em;color:#f7cf75;margin-bottom:2px}
+.bn-footer-links a{color:#eff2e5;opacity:.8;text-decoration:none}
+.bn-footer-links a:hover{opacity:1;text-decoration:underline}
+.bn-detail-pagelink{display:inline-block;margin:6px 0 2px;font-size:12px;font-weight:700;color:#2d5338;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:700px){.bn-footer-links{grid-template-columns:1fr}}

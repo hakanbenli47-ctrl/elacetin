@@ -78,3 +78,9 @@ export function quoteCart(lines:QuoteInput[],products:Product[],shop:ShopSetting
  const total=amount===null||shippingFee===null?null:roundMoney(amount+shippingFee);
  return {items,subtotal,originalSubtotal,packageDiscount,campaignDiscount,basketDiscount,discountReason,shippingFee,total,freeShipping,couponApplied};
 }
+
+/** Ziyaretçilere gösterilen ayarlar: yalnızca yayında olan kupon açıkça paylaşılır (/api/shop ile aynı kural). */
+export function publicShopSettings(settings:ShopSettings):ShopSettings{
+ const live=settings.coupon.enabled&&!!settings.coupon.code&&settings.coupon.percent>0;
+ return {...settings,coupon:live?settings.coupon:{enabled:false,code:"",percent:0,minSubtotal:0}};
+}

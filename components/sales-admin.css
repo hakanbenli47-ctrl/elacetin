@@ -63,3 +63,14 @@
 .sa-stock-list b{font-size:11px}
 @media(max-width:1200px){.sa-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:800px){.sa-grid{grid-template-columns:1fr}.sa-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.sa-chart small{display:none}}
+.sa-business{margin-bottom:20px}
+.sa-business fieldset{border:0;border-top:1px solid #edf1ea;margin:14px 0 0;padding:16px 0 0}
+.sa-business legend{font-size:13px;font-weight:800;color:#1d3928;padding:0 0 2px}
+.sa-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 14px}
+.sa-fields label{display:flex;flex-direction:column;gap:6px;font-size:11px;font-weight:700;color:#5d7562;min-width:0}
+.sa-fields label.wide{grid-column:span 2}
+.sa-fields input{border:1px solid #dbe4d7;border-radius:8px;padding:10px 11px;font:inherit;font-size:13px;font-weight:400;color:#1d3928;background:#fff;min-width:0}
+.sa-fields input:focus{outline:2px solid #c9dcc4;border-color:#8fb08f}
+.sa-fields small{font-weight:400;color:#93a394;font-size:10px}
+.sa-business .sa-note{margin-bottom:10px}
+@media(max-width:800px){.sa-fields{grid-template-columns:1fr}.sa-fields label.wide{grid-column:auto}}

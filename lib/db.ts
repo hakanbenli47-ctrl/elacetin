@@ -105,6 +105,14 @@ export async function listOrders():Promise<Order[]>{
  }
  return (getDb().prepare("SELECT payload FROM orders ORDER BY created_at DESC").all() as {payload:string}[]).map(r=>JSON.parse(r.payload) as Order);
 }
+/** Belirli bir tarihten sonraki siparişler (kalıcı sipariş sınırı kontrolü için). */
+export async function ordersSince(sinceIso:string,limit=500):Promise<Order[]>{
+ if(isPersistent){
+  const rows=await dbRequest<OrderRow[]>(`benli_orders?select=payload&created_at=gte.${encodeURIComponent(sinceIso)}&order=created_at.desc&limit=${limit}`);
+  return rows.map(r=>r.payload);
+ }
+ return (getDb().prepare("SELECT payload FROM orders WHERE created_at >= ? ORDER BY created_at DESC LIMIT ?").all(sinceIso,limit) as {payload:string}[]).map(r=>JSON.parse(r.payload) as Order);
+}
 export async function findOrder(id:string):Promise<Order|null>{
  if(isPersistent){
   const rows=await dbRequest<OrderRow[]>(`benli_orders?id=eq.${encodeURIComponent(id)}&select=payload&limit=1`);

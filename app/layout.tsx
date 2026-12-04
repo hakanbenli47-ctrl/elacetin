@@ -45,11 +45,13 @@ export const metadata: Metadata = {
     siteName: "Benli Kuruyemiş",
     title: "Benli Kuruyemiş | Antalya Kuruyemiş, Kuru Meyve ve Çerez",
     description: "Antalya merkezli Benli Kuruyemiş: Antep fıstığı, kaju, fındık, kuru meyve ve karışık çerez. Gramajını seç, siparişini WhatsApp ile ver.",
+    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "Benli Kuruyemiş – Antalya kuruyemiş, kuru meyve ve çerez" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Benli Kuruyemiş | Antalya Kuruyemiş",
     description: "Antalya merkezli Benli Kuruyemiş: fıstık, kaju, fındık, kuru meyve ve karışık çerez. WhatsApp ile kolay sipariş.",
+    images: ["/og-image.png"],
   },
   formatDetection: { telephone: true },
   other: {
@@ -69,7 +71,7 @@ const jsonLd = {
       description,
       url: SITE_URL,
       logo: `${SITE_URL}/favicon.svg`,
-      image: `${SITE_URL}/favicon.svg`,
+      image: `${SITE_URL}/og-image.png`,
       telephone: "+90 551 555 03 02",
       address: {
         "@type": "PostalAddress",
