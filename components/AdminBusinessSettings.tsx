@@ -17,8 +17,11 @@ const groups:{title:string;note:string;fields:Field[]}[]=[
   {key:"mapsUrl",label:"Google Haritalar bağlantısı",placeholder:"https://maps.app.goo.gl/...",hint:"Google İşletme Profilinizdeki “Paylaş” bağlantısı",wide:true},
   {key:"instagram",label:"Instagram bağlantısı",placeholder:"https://www.instagram.com/...",wide:true},
  ]},
- {title:"Satış ve teslimat",note:"Ön bilgilendirme formu, mesafeli satış sözleşmesi ve sipariş ekranında gösterilir.",fields:[
-  {key:"paymentMethods",label:"Ödeme yöntemleri",placeholder:"Örn. Havale/EFT veya kapıda nakit ödeme",wide:true},
+ {title:"Ödeme ve teslimat",note:"IBAN ve ödeme yöntemleri sipariş ekranında, Siparişlerim sayfasında ve yasal metinlerde gösterilir. Hesap sahibinin adının bankadaki kayıtla birebir aynı olduğundan emin olun.",fields:[
+  {key:"paymentMethods",label:"Ödeme yöntemleri",placeholder:"Örn. Havale/EFT veya kapıda nakit ödeme",hint:"Boş bırakıp IBAN girerseniz “Havale/EFT” yazılır.",wide:true},
+  {key:"iban",label:"IBAN",placeholder:"TR00 0000 0000 0000 0000 0000 00",hint:"Sipariş ekranında ve Siparişlerim sayfasında müşteriye gösterilir.",wide:true},
+  {key:"bankName",label:"Banka adı",placeholder:"Örn. Ziraat Bankası"},
+  {key:"accountHolder",label:"Hesap sahibi (alıcı adı)",placeholder:"IBAN'ın kayıtlı olduğu ad soyad / unvan",wide:true},
   {key:"deliveryTime",label:"Kargoya teslim süresi",placeholder:"Örn. Onaylanan siparişler 1–3 iş günü içinde PTT Kargo'ya teslim edilir.",wide:true},
  ]},
  {title:"Yasal bilgiler",note:"Mesafeli satış sözleşmesi, ön bilgilendirme formu ve KVKK aydınlatma metninde satıcı bilgisi olarak kullanılır. Mali müşavirinizden doğru bilgileri alın.",fields:[

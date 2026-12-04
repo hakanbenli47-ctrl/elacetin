@@ -17,6 +17,9 @@ export type BusinessInfo={
  kepAddress:string;
  paymentMethods:string; // Ör. "Havale/EFT, kapıda nakit ödeme"
  deliveryTime:string;   // Ör. "Onaylanan siparişler 1–3 iş günü içinde kargoya verilir."
+ bankName:string;       // Havale/EFT için banka adı
+ accountHolder:string;  // Hesap sahibi (alıcı adı)
+ iban:string;           // TR ile başlayan 26 karakterlik IBAN (boşluksuz saklanır)
 };
 
 export const BRAND="Benli Kuruyemiş";
@@ -27,12 +30,12 @@ export const defaultBusinessInfo:BusinessInfo={
  legalName:"",address:"",district:"",city:"Antalya",postalCode:"",
  phone:WHATSAPP_DISPLAY,email:"",workingHours:"",mapsUrl:"",instagram:"",
  taxOffice:"",taxNumber:"",mersisNo:"",etbisNo:"",kepAddress:"",
- paymentMethods:"",deliveryTime:""
+ paymentMethods:"",deliveryTime:"",bankName:"",accountHolder:"",iban:""
 };
 
 const limits:Record<keyof BusinessInfo,number>={
  legalName:160,address:300,district:60,city:60,postalCode:10,phone:30,email:120,workingHours:160,mapsUrl:500,instagram:200,
- taxOffice:80,taxNumber:20,mersisNo:30,etbisNo:60,kepAddress:120,paymentMethods:300,deliveryTime:300
+ taxOffice:80,taxNumber:20,mersisNo:30,etbisNo:60,kepAddress:120,paymentMethods:300,deliveryTime:300,bankName:80,accountHolder:120,iban:40
 };
 
 export function validateBusinessInfo(raw:unknown):BusinessInfo|null{
@@ -50,6 +53,8 @@ export function validateBusinessInfo(raw:unknown):BusinessInfo|null{
  for(const key of ["mapsUrl","instagram"] as const)if(out[key]&&!/^https:\/\/[^\s]+$/i.test(out[key]))return null;
  if(out.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(out.email))return null;
  if(out.postalCode&&!/^[0-9]{5}$/.test(out.postalCode))return null;
+ out.iban=out.iban.replace(/\s+/g,"").toUpperCase();
+ if(out.iban&&!validIban(out.iban))return null;
  return out;
 }
 
@@ -60,6 +65,23 @@ export function fullAddress(b:BusinessInfo){return [b.address,[b.postalCode,b.di
 
 export function sellerName(b:BusinessInfo){return b.legalName||BRAND}
 
+/** TR IBAN kontrolü (uzunluk ve ISO 7064 mod-97 sağlama). */
+export function validIban(raw:string):boolean{
+ const iban=raw.replace(/\s+/g,"").toUpperCase();
+ if(!/^TR[0-9]{24}$/.test(iban))return false;
+ const moved=iban.slice(4)+iban.slice(0,4);
+ const digits=moved.replace(/[A-Z]/g,ch=>String(ch.charCodeAt(0)-55));
+ let rest=0;for(const d of digits)rest=(rest*10+Number(d))%97;
+ return rest===1;
+}
+/** IBAN'ı 4'erli gruplar hâlinde gösterir. */
+export function formatIban(iban:string){return iban.replace(/\s+/g,"").replace(/(.{4})/g,"$1 ").trim()}
+/** Ödeme yöntemleri metni: girilmemişse ve IBAN varsa "Havale/EFT" kabul edilir. */
+export function paymentText(b:BusinessInfo):string{return b.paymentMethods||(b.iban?"Havale/EFT":"")}
+/** Ziyaretçiye gösterilebilecek ödeme bilgileri (vergi no vb. hariç). */
+export type PaymentInfo={bankName:string;accountHolder:string;iban:string;methods:string};
+export function paymentInfo(b:BusinessInfo):PaymentInfo{return {bankName:b.bankName,accountHolder:b.accountHolder||b.legalName,iban:b.iban,methods:paymentText(b)}}
+
 /** Yasal metinler için eksik alanlar (yönetim panelinde uyarı olarak gösterilir). */
 export function missingLegalFields(b:BusinessInfo):string[]{
  const m:string[]=[];
@@ -68,7 +90,7 @@ export function missingLegalFields(b:BusinessInfo):string[]{
  if(!b.district)m.push("İlçe");
  if(!b.email)m.push("E-posta");
  if(!b.taxOffice||!b.taxNumber)m.push("Vergi dairesi ve numarası");
- if(!b.paymentMethods)m.push("Ödeme yöntemleri");
+ if(!b.paymentMethods&&!b.iban)m.push("Ödeme yöntemleri veya IBAN");
  if(!b.deliveryTime)m.push("Kargoya teslim süresi");
  return m;
 }

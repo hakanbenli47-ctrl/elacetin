@@ -26,6 +26,8 @@ Yerel demo admin kullanıcı adı `benli kuruyemiş`, şifre `123456`; canlı su
 
 ## Google ile giriş
 
+Google girişi ayarlıysa (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `AUTH_SECRET`) **sipariş vermek için Google ile giriş zorunludur**; siparişler müşterinin Google hesabına bağlanır ve müşteri `/giris` sayfasında "Siparişlerim" ve "Tamamlanan siparişler" sekmelerinde kendi siparişlerini görür. Google geri dönüş adresi sitenin açıldığı alan adına göre otomatik üretilir; `GOOGLE_REDIRECT_URI` yalnızca aynı alan adını gösteriyorsa kullanılır. Giriş hatalarında `/giris?error=...&detay=...` ile nedeni gösterilir ve ayrıntı Vercel loglarına `[google-login]` önekiyle yazılır.
+
 Google Cloud Console'da **OAuth istemci kimliği** (web uygulaması) oluşturun. `GOOGLE_CLIENT_ID` ve `GOOGLE_CLIENT_SECRET` ekleyin; izinli yönlendirme adreslerine `https://www.benlikuruyemis.com.tr/api/google/callback` ve yerel test için `http://localhost:3000/api/google/callback` adreslerini tanımlayın. OAuth kimlik doğrulaması gerçek Google imzalı kimlik tokenı üzerinden yapılır. Anahtarlar girilene kadar Google giriş butonu devre dışıdır.
 
 ## Sayfalar

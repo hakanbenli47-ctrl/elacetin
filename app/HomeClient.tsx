@@ -16,6 +16,9 @@ import ProductReviews,{RatingBadge} from "@/components/ProductReviews";
 import DailyCouponOffer from "@/components/DailyCouponOffer";
 import type {ReviewSummary} from "@/components/ProductReviews";
 import type {BusinessInfo} from "@/lib/business";
+import {paymentInfo} from "@/lib/business";
+import LoginRequiredNotice from "@/components/LoginRequiredNotice";
+import PaymentInfoBox from "@/components/PaymentInfoBox";
 import "./home-extras.css";
 const PHONE="905515550302";
 const categories = ["Tümü", "Kuruyemiş", "Leblebi", "Çekirdek", "Kuru Meyve", "Karışık"] as const;
@@ -120,11 +123,14 @@ export default function Home({initialProducts,initialShop,business}:{initialProd
  const [notice,setNotice]=useState("");
  const [giftPop,setGiftPop]=useState<{id:number;name:string}|null>(null);
  const [legalOk,setLegalOk]=useState(false);
+ const [googleConfigured,setGoogleConfigured]=useState(false);
+ const [sessionChecked,setSessionChecked]=useState(false);
+ const [loginPrompt,setLoginPrompt]=useState(false);
 
  useEffect(()=>{
   fetch("/api/products",{cache:"no-store"}).then(async r=>{const d=await r.json();if(!r.ok)throw Error(d.error||"Ürünler yüklenemedi.");if(!Array.isArray(d.products))throw Error("Ürün listesi alınamadı.");setProducts(d.products);}).catch(e=>{if(!initialProducts?.length)setProductsError(e instanceof Error?e.message:"Ürünler yüklenemedi.")}).finally(()=>setProductsLoaded(true));
   fetch("/api/shop",{cache:"no-store"}).then(async r=>{const d=await r.json();if(!r.ok)throw Error(d.error||"Mağaza ayarları okunamadı.");setShop(d.settings)}).then(()=>setShopLoaded(true)).catch(()=>setShopError(true));
-  fetch("/api/google/session",{cache:"no-store"}).then(r=>r.json()).then(d=>{if(d.user){setGoogle(d.user);setCustomer(s=>({...s,email:d.user.email,name:d.user.name}));}}).catch(()=>{});
+  fetch("/api/google/session",{cache:"no-store"}).then(r=>r.json()).then(d=>{setGoogleConfigured(Boolean(d.configured));if(d.user){setGoogle(d.user);setCustomer(s=>({...s,email:d.user.email,name:d.user.name}));}}).catch(()=>{}).finally(()=>setSessionChecked(true));
   try{const saved=JSON.parse(localStorage.getItem("benli-cart")||"[]");if(Array.isArray(saved))setCart(saved.filter((x:any)=>x&&typeof x.productId==="string"&&amounts.includes(String(x.weight) as typeof amounts[number])&&Number.isInteger(x.qty)&&x.qty>0&&x.qty<100));}catch{}
   setLoaded(true);
  },[]);
@@ -136,10 +142,10 @@ export default function Home({initialProducts,initialShop,business}:{initialProd
   return()=>window.removeEventListener("benli:reviews-updated",refresh);
  },[]);
  useEffect(()=>{
-  if(!loaded||!shopLoaded)return;
+  if(!loaded||!shopLoaded||!sessionChecked)return;
   const wantsCheckout=new URLSearchParams(window.location.search).get("checkout")==="1";
-  if(wantsCheckout){if(cart.length)setCheckout(true);else setNotice("Sepetiniz boş. Önce ürün ekleyin.");window.history.replaceState(null,"","/");}
- },[loaded,shopLoaded]);
+  if(wantsCheckout){if(!cart.length)setNotice("Sepetiniz boş. Önce ürün ekleyin.");else if(needsLogin)setLoginPrompt(true);else setCheckout(true);window.history.replaceState(null,"","/");}
+ },[loaded,shopLoaded,sessionChecked]);
  useEffect(()=>{if(!loaded)return;const code=localStorage.getItem("benli-coupon");if(code)setCouponCode(code)},[loaded]);
  useEffect(()=>{
   if(!productsLoaded||!products.length)return;
@@ -170,6 +176,8 @@ export default function Home({initialProducts,initialShop,business}:{initialProd
   if(e.key==="Enter"){e.preventDefault();if(searchOpen&&suggestions.length){selectSearchProduct(suggestions[Math.min(searchIndex,suggestions.length-1)])}else{setSearchOpen(false);document.getElementById("urunler")?.scrollIntoView({behavior:"smooth"})}}
  }
  const count=cart.reduce((s,x)=>s+x.qty,0);
+ /** Google girişi ayarlıysa sipariş için oturum açmak zorunludur. */
+ const needsLogin=googleConfigured&&!google;
  const quoteKey=JSON.stringify({cart,couponCode});
  const baseQuote=useMemo(()=>quoteCart(cart,products,shop),[cart,products,shop]);
  const quote=verifiedQuote?.key===quoteKey?verifiedQuote.quote:baseQuote;
@@ -219,6 +227,7 @@ export default function Home({initialProducts,initialShop,business}:{initialProd
   try{
    const resp=await fetch("/api/orders",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...customer,items:cart,couponCode,payment:"WhatsApp görüşmesi",legalAccepted:true})});
    const result=await resp.json();
+   if(!resp.ok&&resp.status===401&&result.login){setSending(false);setCheckout(false);setLoginPrompt(true);return}
    if(!resp.ok){if(resp.status===409){fetch("/api/products",{cache:"no-store"}).then(r=>r.json()).then(d=>{if(Array.isArray(d.products))setProducts(d.products)}).catch(()=>{})}throw Error(result.error||"Sipariş talebi oluşturulamadı.");}
    const serverQuote=result.quote as typeof quote;
    const lineText=serverQuote.items.map((line,i)=>`${i+1}) ${line.name} — ${weightLabel(line.weight)} x ${line.qty} — ${line.originalUnitPrice===null||line.originalUnitPrice===undefined?"Fiyat sorulacak":format(roundMoney(line.originalUnitPrice*line.qty))}`).join("\n");
@@ -333,6 +342,7 @@ export default function Home({initialProducts,initialShop,business}:{initialProd
   <div className={`bm-mobile-dock ${drawer||detail||checkout?"hidden":""}`}><a href="#urunler" onClick={()=>setMenu(false)}><Icon type="search" size={18}/><span>Ürünler</span></a><button type="button" onClick={()=>window.location.assign("/sepet")}><Icon type="bag" size={18}/><span>Sepetim {count>0?`(${count})`:""}</span></button><a href="https://wa.me/905515550302" target="_blank" rel="noreferrer"><Icon type="chat" size={18}/><span>Destek</span></a></div>
   {giftPop&&<AddToCartCelebration key={giftPop.id} name={giftPop.name}/>}
   {notice&&<div className="bm-toast" role="status"><Icon type="check" size={17}/>{notice}</div>}
+  <LoginRequiredNotice open={loginPrompt} next="/?checkout=1" onClose={()=>setLoginPrompt(false)}/>
   {detail&&<div className="bm-modal-root"><div className="bm-backdrop" onClick={()=>setDetail(null)}/>
      <ProductDetail product={detail} summary={reviewsSummary[detail.id]} campaignPercent={activeCampaign?.productIds.includes(detail.id)?activeCampaign.percent:0} onClose={()=>setDetail(null)} onAdd={weight=>{add(detail.id,weight);setDetail(null);setDrawer(true)}}/>
    </div>}
@@ -370,7 +380,7 @@ export default function Home({initialProducts,initialShop,business}:{initialProd
      <div className="bx-cart-price-row"><span>PTT kargo</span><strong className={quote.freeShipping?"bx-free-text":""}>{quote.freeShipping?"ÜCRETSİZ":quote.shippingFee===null?"—":format(quote.shippingFee)}</strong></div>
      <details className="bx-cart-coupon"><summary>İndirim kuponun var mı? <span>+</span></summary><label>Kupon kodu<input value={couponCode} maxLength={25} placeholder="Kupon kodunuz" onChange={e=>setCouponCode(e.target.value.toLocaleUpperCase("tr-TR"))}/></label>{couponCode&&<small>{couponChecking||verifiedQuote?.key!==quoteKey?"Kupon kontrol ediliyor...":quote.couponApplied?"Kupon uygulandı.":"Kupon geçersiz."}</small>}</details>
      <div className="bm-cart-grand bx-cart-grand"><span>GENEL TOPLAM</span><strong>{total===null?"Fiyat sorunuz":format(total)}</strong></div>
-     <button data-track="checkout" className="bm-btn dark bx-checkout-button" type="button" disabled={!shopLoaded||quote.total===null||expanded.some(l=>!l.p.active||cart.filter(x=>x.productId===l.productId).reduce((n,x)=>n+x.qty,0)>l.p.stock)} onClick={()=>{track("checkout_started","checkout");setDrawer(false);setCheckout(true)}}>SİPARİŞE DEVAM ET <Icon type="arrow" size={20}/></button>
+     <button data-track="checkout" className="bm-btn dark bx-checkout-button" type="button" disabled={!shopLoaded||quote.total===null||expanded.some(l=>!l.p.active||cart.filter(x=>x.productId===l.productId).reduce((n,x)=>n+x.qty,0)>l.p.stock)} onClick={()=>{track("checkout_started","checkout");setDrawer(false);if(needsLogin){setLoginPrompt(true);return}setCheckout(true)}}>SİPARİŞE DEVAM ET <Icon type="arrow" size={20}/></button>
      <small className="bx-checkout-caption"><Icon type="check" size={13}/> Ödeme ve sipariş WhatsApp üzerinden teyit edilir.</small>
     </div>}
    </aside>
@@ -387,7 +397,7 @@ export default function Home({initialProducts,initialShop,business}:{initialProd
     </div>;
    })}</div>
    <p className="bx-checkout-products-note">{quote.packageDiscount+quote.campaignDiscount+quote.basketDiscount>0?"Uygulanan avantajlar toplam tutara yansıtılmıştır. ":""}Kargo bedeli ve genel toplam yukarıda gösterilir.</p>
-  </section></div><label className="bn-legal-consent"><input type="checkbox" checked={legalOk} onChange={e=>{setLegalOk(e.target.checked);if(e.target.checked)setError("")}}/><span><a href="/on-bilgilendirme-formu" target="_blank" rel="noreferrer">Ön bilgilendirme formunu</a> ve <a href="/mesafeli-satis-sozlesmesi" target="_blank" rel="noreferrer">mesafeli satış sözleşmesini</a> okudum, onaylıyorum. Kişisel verilerimin <a href="/kvkk-aydinlatma-metni" target="_blank" rel="noreferrer">KVKK aydınlatma metni</a> kapsamında işlenmesi hakkında bilgilendirildim.</span></label><p className="bm-privacy-note">Bilgileriniz sipariş görüşmesi için kullanılacaktır. Bu aşamada online ödeme alınmaz.</p>{error&&<div className="bm-form-error" role="alert">{error}</div>}<button data-track="send_order" className="bm-btn dark" type="button" disabled={sending||!shopLoaded||quote.total===null||couponChecking} onClick={sendOrder}>{sending?"HAZIRLANIYOR...":"WHATSAPP'A DEVAM ET"} <Icon type="arrow"/></button></section></div>}
+  </section></div>{business&&<PaymentInfoBox info={paymentInfo(business)}/>}<label className="bn-legal-consent"><input type="checkbox" checked={legalOk} onChange={e=>{setLegalOk(e.target.checked);if(e.target.checked)setError("")}}/><span><a href="/on-bilgilendirme-formu" target="_blank" rel="noreferrer">Ön bilgilendirme formunu</a> ve <a href="/mesafeli-satis-sozlesmesi" target="_blank" rel="noreferrer">mesafeli satış sözleşmesini</a> okudum, onaylıyorum. Kişisel verilerimin <a href="/kvkk-aydinlatma-metni" target="_blank" rel="noreferrer">KVKK aydınlatma metni</a> kapsamında işlenmesi hakkında bilgilendirildim.</span></label><p className="bm-privacy-note">Bilgileriniz sipariş görüşmesi için kullanılacaktır. Bu aşamada online ödeme alınmaz.</p>{error&&<div className="bm-form-error" role="alert">{error}</div>}<button data-track="send_order" className="bm-btn dark" type="button" disabled={sending||!shopLoaded||quote.total===null||couponChecking} onClick={sendOrder}>{sending?"HAZIRLANIYOR...":"WHATSAPP'A DEVAM ET"} <Icon type="arrow"/></button></section></div>}
  </div>
 }
 function ProductDetail({product:p,summary,campaignPercent,onClose,onAdd}:{product:Product;summary?:ReviewSummary;campaignPercent:number;onClose:()=>void;onAdd:(weight:string)=>void}){

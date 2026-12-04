@@ -1,0 +1,13 @@
+.lr-notice{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:1000;width:min(520px,calc(100% - 24px));display:flex;gap:14px;align-items:flex-start;background:#fff;color:#1d3928;border:1px solid #e1e8dc;border-radius:16px;padding:16px 16px 14px;box-shadow:0 18px 50px rgba(20,40,28,.22);font-family:"DM Sans",Arial,sans-serif;animation:lr-in .25s ease-out}
+.lr-icon{flex:0 0 auto;width:40px;height:40px;border-radius:12px;background:#f3f6f1;display:grid;place-items:center}
+.lr-text{flex:1;min-width:0}
+.lr-text strong{display:block;font-size:14px;margin-bottom:3px}
+.lr-text span{display:block;font-size:12px;line-height:1.55;color:#5d7562}
+.lr-bar{height:4px;border-radius:4px;background:#edf2ea;overflow:hidden;margin-top:10px}
+.lr-bar i{display:block;height:100%;width:100%;background:#1d3928;transform-origin:left;animation:lr-progress linear forwards}
+.lr-actions{display:flex;flex-direction:column;gap:6px;flex:0 0 auto}
+.lr-actions a{background:#1d3928;color:#fff!important;text-decoration:none;font-size:12px;font-weight:800;border-radius:999px;padding:8px 14px;text-align:center}
+.lr-actions button{border:0;background:none;color:#7a8c7c;font-size:11px;font-weight:700;cursor:pointer;padding:4px}
+@keyframes lr-progress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes lr-in{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translate(-50%,0)}}
+@media(max-width:520px){.lr-notice{bottom:86px;flex-wrap:wrap}.lr-actions{flex-direction:row;width:100%;justify-content:flex-end}}

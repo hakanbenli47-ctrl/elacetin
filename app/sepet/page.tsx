@@ -6,6 +6,7 @@ import type {ShopSettings,CheckoutQuote} from "@/lib/shop";
 import {priceFor,roundMoney,weightLabel,weightOptions,discountedProductPrice} from "@/lib/pricing";
 import "./sepet.css";
 import DailyCouponOffer from "@/components/DailyCouponOffer";
+import LoginRequiredNotice from "@/components/LoginRequiredNotice";
 type Line={productId:string;weight:string;qty:number};
 const money=(n:number)=>new Intl.NumberFormat("tr-TR",{style:"currency",currency:"TRY"}).format(n);
 const Icon=({name}:{name:"cart"|"arrow"|"trash"|"plus"|"minus"|"check"|"truck"|"star"})=>{
@@ -28,6 +29,8 @@ export default function CartPage(){
    const pr=await p.json(),sh=await s.json();setProducts(pr.products||[]);setShop(sh.settings||defaultShopSettings);setShopLoaded(true);
   }).catch(e=>setError(e.message)).finally(()=>setReady(true));
  },[]);
+ const [needsLogin,setNeedsLogin]=useState(false),[loginPrompt,setLoginPrompt]=useState(false);
+ useEffect(()=>{fetch("/api/google/session",{cache:"no-store"}).then(r=>r.json()).then(d=>setNeedsLogin(Boolean(d.configured)&&!d.user)).catch(()=>{})},[]);
  useEffect(()=>{if(loaded)localStorage.setItem("benli-cart",JSON.stringify(cart))},[cart,loaded]);
  useEffect(()=>{if(loaded)localStorage.setItem("benli-coupon",coupon)},[coupon,loaded]);
  const quoteKey=JSON.stringify({cart,coupon});
@@ -76,7 +79,7 @@ export default function CartPage(){
    });
   });
  }
- return <main className="sc"><header className="sc-head"><a href="/" className="sc-brand"><span className="sc-brand-symbol">B</span><strong>BENLİ <small>KURUYEMİŞ</small></strong></a><a href="/#urunler" className="sc-back">← ALIŞVERİŞE DEVAM ET</a></header>
+ return <main className="sc"><LoginRequiredNotice open={loginPrompt} next="/?checkout=1" onClose={()=>setLoginPrompt(false)}/><header className="sc-head"><a href="/" className="sc-brand"><span className="sc-brand-symbol">B</span><strong>BENLİ <small>KURUYEMİŞ</small></strong></a><a href="/#urunler" className="sc-back">← ALIŞVERİŞE DEVAM ET</a></header>
  <div className="sc-hero"><div><span>✳ BENLİ KURUYEMİŞ · ALIŞVERİŞ SEPETİ</span><h1>Sepetin,<br/><em>keyfinin adresi.</em></h1><p>Seçtiğin lezzetlere göz at, gramajları değiştir, yeni ürünler keşfet.</p></div><div className="sc-bag"><Icon name="cart"/><strong>{count}</strong><span>PAKET</span></div></div>
  <div className="sc-layout">
  <div className="sc-left">
@@ -93,7 +96,7 @@ export default function CartPage(){
  <label className="sc-coupon">{shop.coupon.enabled?"Kupon kodunu değiştirmek istersen":"Kupon kodun varsa"}<input value={coupon} onChange={e=>setCoupon(e.target.value.toLocaleUpperCase("tr-TR"))} placeholder="Kupon kodu"/></label>{coupon&&<small className="sc-coupon-state">{checking?"Kupon kontrol ediliyor...":quote.couponApplied?"Kupon uygulandı.":"Geçerli kupon bulunamadı."}</small>}
  {stockError&&<div className="sc-error" role="alert">{stockError}</div>}
  <div className="sc-total"><span>GENEL TOPLAM</span><strong>{quote.total===null?"—":money(quote.total)}</strong></div>
- <button className="sc-checkout-button" type="button" disabled={!items.length||!shopLoaded||!loaded||checking||!!stockError||quote.total===null} onClick={()=>{localStorage.setItem("benli-cart",JSON.stringify(cart));localStorage.setItem("benli-coupon",coupon);window.location.assign("/?checkout=1")}}>SİPARİŞE DEVAM ET <Icon name="arrow"/></button><small className="sc-privacy">Güvenli sipariş talebi · WhatsApp üzerinden teyit.</small>
+ <button className="sc-checkout-button" type="button" disabled={!items.length||!shopLoaded||!loaded||checking||!!stockError||quote.total===null} onClick={()=>{localStorage.setItem("benli-cart",JSON.stringify(cart));localStorage.setItem("benli-coupon",coupon);if(needsLogin){setLoginPrompt(true);return}window.location.assign("/?checkout=1")}}>SİPARİŞE DEVAM ET <Icon name="arrow"/></button><small className="sc-privacy">Güvenli sipariş talebi · WhatsApp üzerinden teyit.</small>
  </section><div className="sc-benefits"><span><Icon name="check"/> İstediğin gramajı seç</span><span><Icon name="truck"/> PTT kargo bedeli sepette</span><span><Icon name="star"/> Gerçek müşteri değerlendirmeleri</span></div></aside>
  </div>
  <footer className="sc-footer"><a href="/">BENLİ KURUYEMİŞ</a><span>Sevdiğin lezzetler hep bir arada.</span></footer></main>;

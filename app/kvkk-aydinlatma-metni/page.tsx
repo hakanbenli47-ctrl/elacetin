@@ -18,10 +18,10 @@ export default async function KvkkPage(){
   <section><h2>1. Veri sorumlusu</h2><SellerInfo b={b}/></section>
   <section><h2>2. İşlenen kişisel veriler</h2><ul>
    <li><strong>Sipariş bilgileri:</strong> ad soyad, telefon numarası, e-posta adresi (isteğe bağlı), teslimat adresi, sipariş notu, sipariş edilen ürünler ve tutarlar.</li>
-   <li><strong>Google ile giriş:</strong> Google hesabınızla giriş yaparsanız adınız ve e-posta adresiniz.</li>
+   <li><strong>Google ile giriş:</strong> sipariş verebilmek için Google hesabınızla giriş yaptığınızda adınız, e-posta adresiniz ve Google hesap kimliğiniz; siparişleriniz bu kimlikle hesabınıza bağlanır ve Siparişlerim sayfasında size gösterilir.</li>
    <li><strong>Ürün yorumları:</strong> yorumda paylaştığınız isim, puan ve yorum metni.</li>
    <li><strong>Analitik veriler:</strong> yalnızca çerez iznini kabul ederseniz, rastgele oluşturulan anonim ziyaretçi kimliğiyle sayfa ve ürün görüntüleme, tıklama ve sepete ekleme hareketleri. Ayrıntılar <Link href="/cerez-politikasi">Çerez politikası</Link>ndadır.</li>
-  </ul><p>Sitede online ödeme alınmadığından kart bilgileriniz işlenmez.</p></section>
+  </ul><p>Sitede online ödeme alınmadığından kart bilgileriniz işlenmez. Havale/EFT ile ödeme yaptığınızda gönderen adı ve tutar bilgisi banka hesap hareketlerinde yer alır.</p></section>
   <section><h2>3. İşleme amaçları</h2><ul>
    <li>Sipariş talebinizin alınması, teyidi, hazırlanması ve kargoya verilmesi,</li>
    <li>Sipariş, teslimat ve iade süreçleriyle ilgili sizinle iletişime geçilmesi,</li>

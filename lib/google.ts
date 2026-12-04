@@ -32,3 +32,20 @@ export async function verifyGoogleIdToken(jwt:string,nonce:string):Promise<Googl
  if(!["https://accounts.google.com","accounts.google.com"].includes(p.iss)||p.aud!==process.env.GOOGLE_CLIENT_ID||p.exp*1000<Date.now()||p.iat*1000>Date.now()+60000||p.nonce!==nonce||!p.email_verified||!p.sub||!p.email)throw new Error("Google oturum bilgileri geçersiz");
  return p;
 }
+
+/**
+ * Google'ın geri döneceği adres. GOOGLE_REDIRECT_URI yalnızca isteğin geldiği alan adıyla aynıysa kullanılır;
+ * aksi hâlde (ör. eski bir alan adında kalmışsa) güvenlik çerezi kaybolup giriş başarısız olacağından
+ * sitenin açıldığı alan adına göre adres üretilir.
+ */
+export function redirectUriFor(req:NextRequest):string{
+ const own=new URL("/api/google/callback",req.nextUrl.origin).toString();
+ const configured=process.env.GOOGLE_REDIRECT_URI?.trim();
+ if(!configured)return own;
+ try{return new URL(configured).host===req.nextUrl.host?configured:own}catch{return own}
+}
+/** Giriş sonrası dönülecek sayfa: yalnızca site içi göreli adresler kabul edilir. */
+export function safeNextPath(value:string|null|undefined):string{
+ if(!value||!value.startsWith("/")||value.startsWith("//")||value.startsWith("/\\")||value.startsWith("/api/"))return "/";
+ return value.slice(0,200);
+}

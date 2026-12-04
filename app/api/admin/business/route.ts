@@ -12,7 +12,7 @@ export async function PUT(request:NextRequest){
  if(!isAdmin(request))return NextResponse.json({error:"Yetkisiz."},{status:401});
  try{
   const business=validateBusinessInfo(await request.json());
-  if(!business)return NextResponse.json({error:"Bilgileri kontrol edin: bağlantılar https:// ile başlamalı, e-posta ve posta kodu geçerli olmalı."},{status:400});
+  if(!business)return NextResponse.json({error:"Bilgileri kontrol edin: bağlantılar https:// ile başlamalı; e-posta, posta kodu ve IBAN (TR ile başlayan 26 karakter) geçerli olmalı."},{status:400});
   await saveBusinessInfo(business);
   return NextResponse.json({business},{headers:{"Cache-Control":"no-store"}});
  }catch{return NextResponse.json({error:"İşletme bilgileri kaydedilemedi."},{status:500})}

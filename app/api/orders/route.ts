@@ -6,6 +6,7 @@ import { getShopSettings } from "@/lib/shop-db";
 import { quoteCart } from "@/lib/shop";
 import { weightOptions } from "@/lib/pricing";
 import { reserveCartStock, StockUnavailable } from "@/lib/stock";
+import { customerFromRequest, googleConfigured } from "@/lib/google";
 export const runtime="nodejs";export const dynamic="force-dynamic";
 const rate=new Map<string,{count:number;time:number}>();
 export async function GET(request:NextRequest){
@@ -16,6 +17,9 @@ export async function POST(request:NextRequest){
  const ip=request.headers.get("x-forwarded-for")?.split(",")[0]?.trim()||"unknown";const now=Date.now();
  const prev=rate.get(ip);const curr=prev&&now-prev.time<3600000?prev:{count:0,time:now};
  if(curr.count>=12)return NextResponse.json({error:"Çok sık sipariş talebi gönderildi."},{status:429});
+ // Google girişi ayarlıysa sipariş yalnızca oturum açmış müşteriden alınır ve müşterinin hesabına bağlanır.
+ const account=customerFromRequest(request);
+ if(googleConfigured&&!account)return NextResponse.json({error:"Siparişi tamamlamak için Google hesabınızla giriş yapın.",login:true},{status:401});
  try{
  const data=await request.json() as {name?:unknown;phone?:unknown;email?:unknown;address?:unknown;note?:unknown;items?:unknown;payment?:unknown;couponCode?:unknown;legalAccepted?:unknown};
  if(data.legalAccepted!==true)return NextResponse.json({error:"Devam etmek için ön bilgilendirme formunu ve mesafeli satış sözleşmesini onaylayın."},{status:400});
@@ -53,7 +57,7 @@ export async function POST(request:NextRequest){
  try{
   finalQuote=quoteCart(lines,reservation.products,settings,couponCode);
   if(finalQuote.total===null)throw new StockUnavailable("Sepetteki ürünün satış fiyatı güncellendi. Lütfen sepetinizi kontrol edin.");
- const order:Order={id:"BN-"+crypto.randomUUID().slice(0,8).toUpperCase(),createdAt:new Date().toISOString(),name,phone,email,address,note,status:"whatsapp_bekleniyor",items:finalQuote.items,total:finalQuote.total,subtotal:finalQuote.subtotal,originalSubtotal:finalQuote.originalSubtotal,packageDiscount:finalQuote.packageDiscount,campaignDiscount:finalQuote.campaignDiscount,basketDiscount:finalQuote.basketDiscount,discountReason:finalQuote.discountReason,shippingFee:finalQuote.shippingFee,freeShipping:finalQuote.freeShipping,couponCode:quote.couponApplied?couponCode:"",carrier:"PTT Kargo",trackingNo:"",payment:payment||"WhatsApp ile görüşülecek",source:"web",stockReserved:true,legalAcceptedAt:new Date().toISOString()};
+ const order:Order={id:"BN-"+crypto.randomUUID().slice(0,8).toUpperCase(),createdAt:new Date().toISOString(),name,phone,email,address,note,status:"whatsapp_bekleniyor",items:finalQuote.items,total:finalQuote.total,subtotal:finalQuote.subtotal,originalSubtotal:finalQuote.originalSubtotal,packageDiscount:finalQuote.packageDiscount,campaignDiscount:finalQuote.campaignDiscount,basketDiscount:finalQuote.basketDiscount,discountReason:finalQuote.discountReason,shippingFee:finalQuote.shippingFee,freeShipping:finalQuote.freeShipping,couponCode:quote.couponApplied?couponCode:"",carrier:"PTT Kargo",trackingNo:"",payment:payment||"WhatsApp ile görüşülecek",source:"web",stockReserved:true,legalAcceptedAt:new Date().toISOString(),...(account?{customerSub:account.sub,customerEmail:account.email}:{})};
   await saveOrder(order);
   savedOrderId=order.id;
  }catch(e){
