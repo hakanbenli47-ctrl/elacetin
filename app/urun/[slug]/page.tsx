@@ -69,7 +69,7 @@ export default async function ProductPage({params}:Props){
   {"@type":"ListItem",position:2,name:p.category,item:`${SITE_URL}/kategori/${categorySlug(p.category)}`},
   {"@type":"ListItem",position:3,name:p.name,item:url},
  ]};
- return <StorePageShell business={business} activeCategory={p.category}>
+ return <StorePageShell business={business} activeCategory={p.category} categories={[...new Set(products.map(x=>x.category))]}>
   <JsonLd data={productSchema}/><JsonLd data={breadcrumb}/>
   <nav className="sp-crumbs" aria-label="Sayfa yolu"><Link href="/">Ana sayfa</Link><span>/</span><Link href={"/kategori/"+categorySlug(p.category)}>{p.category}</Link><span>/</span><b>{p.name}</b></nav>
   <article className="sp-product">
