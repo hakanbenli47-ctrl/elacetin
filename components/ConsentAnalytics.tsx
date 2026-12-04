@@ -22,8 +22,10 @@ function storedChoice():Choice|null{
  }catch{return null;}
 }
 function currentPath(){
- const value=window.location.pathname;
- return ["/","/giris","/cerez-politikasi"].includes(value)?value:"/";
+ const value=window.location.pathname.replace(/\/+$/,"")||"/";
+ if(["/","/sepet","/giris","/cerez-politikasi","/iletisim","/mesafeli-satis-sozlesmesi","/on-bilgilendirme-formu","/iade-ve-cayma","/kvkk-aydinlatma-metni"].includes(value))return value;
+ if(/^\/(urun|kategori)\/[a-z0-9-]{1,90}$/.test(value))return value;
+ return "/";
 }
 export default function ConsentAnalytics(){
  const [ready,setReady]=useState(false);

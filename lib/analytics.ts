@@ -14,7 +14,8 @@ const idRegex=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const targetRegex=/^[a-z0-9_-]{0,90}$/;
 export function validId(v:unknown):v is string{return typeof v==="string"&&idRegex.test(v)}
 export function validTarget(v:unknown):v is string{return typeof v==="string"&&targetRegex.test(v)}
-export function validPath(v:unknown):v is string{return typeof v==="string"&&["/","/giris","/cerez-politikasi"].includes(v)}
+export const trackedStaticPaths=["/","/sepet","/giris","/cerez-politikasi","/iletisim","/mesafeli-satis-sozlesmesi","/on-bilgilendirme-formu","/iade-ve-cayma","/kvkk-aydinlatma-metni"];
+export function validPath(v:unknown):v is string{return typeof v==="string"&&(trackedStaticPaths.includes(v)||/^\/(urun|kategori)\/[a-z0-9-]{1,90}$/.test(v))}
 export const analyticsCookieOptions={httpOnly:true,secure:process.env.NODE_ENV==="production",sameSite:"lax" as const,path:"/",maxAge:consentDuration};
 function sign(v:string){return crypto.createHmac("sha256",secret).update(v).digest("base64url")}
 export function consentToken():string{
@@ -96,6 +97,8 @@ export type AnalyticsReport={
  interactions:number;
  events:{event:string;page:string;target:string;durationSec:number;at:string;session:string}[];
  pages:{name:string;count:number}[]; products:{name:string;count:number}[];
+ /** Tüm ürünler için görüntülenme ve sepete ekleme sayıları (satış analizi için). */
+ productViewsAll:{name:string;count:number}[]; cartAddsAll:{name:string;count:number}[];
  clicks:{name:string;count:number}[];
  daily:{day:string;views:number;visitors:number}[];
 };
@@ -137,6 +140,6 @@ export async function analyticsReport(days:number):Promise<AnalyticsReport>{
  const daily=[...dailyMap].sort(([a],[b])=>a.localeCompare(b)).map(([day,e])=>({day,views:e.views,visitors:e.visitors.size}));
  return {totalViews:count("page_view"),visitors,sessions,activeMinutes,productViews:count("product_view"),cartAdds:count("add_to_cart"),checkouts:count("checkout_started"),orderRequests:count("order_requested"),interactions:count("click"),
   events:rows.filter(r=>r.event!=="active_time").slice(0,60).map(r=>({event:r.event,page:r.page,target:r.target,durationSec:r.duration_sec,at:r.created_at,session:r.session_id.slice(0,8)})),
-  pages:rank(rows,"page_view","page",12),products:rank(rows,"product_view","target",15),clicks:rank(rows,"click","target",15),daily
+  pages:rank(rows,"page_view","page",12),products:rank(rows,"product_view","target",15),productViewsAll:rank(rows,"product_view","target",1000),cartAddsAll:rank(rows,"add_to_cart","target",1000),clicks:rank(rows,"click","target",15),daily
  };
 }
