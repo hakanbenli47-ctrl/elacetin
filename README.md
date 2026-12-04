@@ -2,9 +2,11 @@
 
 Mobil uyumlu, geniş ekranlı kuruyemiş mağazası; Google ile müşteri oturumu, WhatsApp sipariş talebi, ürün yönetimi, yönetim paneli, sipariş takibi.
 
-## Önemli: Kalıcı veri
+Canlı adres: **https://www.benlikuruyemis.com.tr**
 
-Proje yerel bilgisayarda **SQLite** veritabanını `.data/benli.sqlite` dosyasında tutar. **Vercel üzerinde SQLite kalıcı değildir.** Vercel Function konteynerleri ayrı/yeniden başlatılabilir ve `/tmp` içeriği silinebilir. Canlı sitedeki katalog ve sipariş takibi şu aşamada **demo / geçici** amaçlıdır. Gerçek müşterilerden sipariş almadan önce kalıcı veritabanına veya sabit sunucuya geçmelisiniz. Ayrıca ürün fiyatları, stok ve yasal metinleri doğrulayın.
+## Veri depolama (Supabase)
+
+Canlı sitede ürünler, siparişler, ayarlar, yorumlar ve analitik kayıtları **Supabase** üzerinde kalıcı olarak saklanır. Bunun için Vercel'de `SUPABASE_SECRET_KEY` ortam değişkeni tanımlı olmalı ve `supabase/benli-schema.sql` ile `supabase/benli-analytics.sql` dosyaları Supabase SQL Editor'da bir kez çalıştırılmış olmalıdır. `SUPABASE_SECRET_KEY` tanımlı değilse uygulama yerel **SQLite** veritabanına (`.data/benli.sqlite`) döner; bu mod yalnızca yerel geliştirme içindir, Vercel'de kalıcı değildir.
 
 WhatsApp hattı: **0551 555 03 02**. Sipariş talebi önceden kaydedilir ve müşterinin WhatsApp uygulamasına ön-doldurulmuş sipariş metni açılır; **müşterinin mesajı göndermesi gerekir**. WhatsApp üzerinden kesinleşmiş sipariş otomatik olarak tespit edilmez.
 
@@ -25,6 +27,22 @@ Yerel demo admin kullanıcı adı `benli kuruyemiş`, şifre `123456`; canlı su
 ## Google ile giriş
 
 Google Cloud Console'da **OAuth istemci kimliği** (web uygulaması) oluşturun. `GOOGLE_CLIENT_ID` ve `GOOGLE_CLIENT_SECRET` ekleyin; izinli yönlendirme adreslerine `https://www.benlikuruyemis.com.tr/api/google/callback` ve yerel test için `http://localhost:3000/api/google/callback` adreslerini tanımlayın. OAuth kimlik doğrulaması gerçek Google imzalı kimlik tokenı üzerinden yapılır. Anahtarlar girilene kadar Google giriş butonu devre dışıdır.
+
+## Sayfalar
+
+- `/` ana sayfa (ürünler sunucuda hazırlanır), `/sepet`, `/giris`
+- `/urun/[ürün-kısa-adı]` ürün sayfaları, `/kategori/[kategori]` kategori sayfaları (kuruyemis, leblebi, cekirdek, kuru-meyve, karisik)
+- `/iletisim`, `/on-bilgilendirme-formu`, `/mesafeli-satis-sozlesmesi`, `/iade-ve-cayma`, `/kvkk-aydinlatma-metni`, `/cerez-politikasi`
+- `/sitemap.xml` (ürün ve kategori sayfaları otomatik eklenir), `/robots.txt`
+- `/urun-gorsel/[ürün-id]/[sıra]` yönetim panelinden yüklenen ürün fotoğraflarını önbelleğe alınabilir şekilde sunar
+
+Yasal sayfalardaki satıcı bilgileri (unvan, adres, vergi bilgileri, ödeme yöntemleri, kargo süresi) **Yönetim → Ayarlar → İşletme bilgileri** bölümünden girilir. Yasal metinler genel şablondur; yayına almadan önce bir avukat veya mali müşavirle kontrol edilmesi önerilir.
+
+## Yönetim paneli analizleri
+
+- **Satış Analizi:** satış cirosu, ortalama sepet, satılan kg/paket, ürün bazında görüntülenme → sepete ekleme → talep → satış, çok bakılıp satılmayan ve hiç satılmayan ürünler, gramaj ve kategori dağılımı, kupon/kampanya etkisi, tekrar alan müşteriler, CSV dışa aktarma. Satış sayılan durumlar: Onaylandı, Hazırlanıyor, Kargoda, Tamamlandı.
+- **Yarım kalan talepler:** 48 saatten uzun süredir "WhatsApp bekleniyor" durumundaki talepler listelenir; tek tıkla iptal edilip ayrılan stok geri eklenebilir.
+- **Ziyaretçi Analizi:** yalnızca çerez iznini kabul eden ziyaretçiler ölçülür.
 
 ## Ürün yönetimi
 
@@ -54,4 +72,4 @@ Google kimliği için OAuth consent screen düzgün yapılandırılmalı ve test
 - Çerez tercihi sayfanın sol altındaki **Çerez ayarları** düğmesiyle geri alınabilir. Ziyaretçi kimliğine ait olayların kaldırılması istenir.
 - Yönetimde **Ziyaretçi Analizi** sayfası 7/30/90 günlük istatistik ve anonimize hareketleri gösterir.
 - /cerez-politikasi sayfasındaki taslak bilgilendirme işletmenin resmî unvanı, adresi, hizmet sağlayıcıları ve KVKK değerlendirmesiyle tamamlanmalıdır.
-- **ÖNEMLİ:** Yerel SQLite Vercel'in geçici /tmp alanında çalıştığından canlı ziyaret istatistikleri **kalıcı saklanmaz**. Kalıcı üretim raporları için kalıcı bir sunucu veya depolama çözümü gereklidir. İzleme altyapısı birinci taraf olup üçüncü taraf reklam izleme kodu içermez.
+- Analitik kayıtları Supabase'deki `benli_analytics_events` tablosunda 90 gün saklanır (`SUPABASE_SECRET_KEY` tanımlı değilse yerel SQLite kullanılır ve Vercel'de kalıcı değildir). İzleme altyapısı birinci taraf olup üçüncü taraf reklam izleme kodu içermez.
