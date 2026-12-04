@@ -17,3 +17,4 @@
 /* Review moderation removed: only answer and delete remain in admin. */
 .ar-actions .ar-delete-review{background:#fff4f1;color:#a75142;border-color:#f5dbd6}
 .ar-actions .ar-delete-review:hover{background:#fae4df}
+.rv-verified{display:inline-block;margin:2px 0 2px;font-style:normal;font-size:10px;font-weight:800;letter-spacing:.02em;color:#21703a;background:#e6f4e8;border-radius:999px;padding:3px 8px}

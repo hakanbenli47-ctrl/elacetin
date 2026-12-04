@@ -1,0 +1,9 @@
+.fv-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid #e3e1d6;background:#fff;color:#1d3928;cursor:pointer;font:inherit;font-weight:800;transition:transform .15s,background .15s,border-color .15s}
+.fv-btn svg{fill:transparent;stroke:currentColor;stroke-width:1.8;transition:fill .15s}
+.fv-btn:hover{border-color:#e95c30;color:#e95c30}
+.fv-btn.active{color:#e2453c;border-color:#f3c4bd;background:#fff4f2}
+.fv-btn.active svg{fill:#e2453c;stroke:#e2453c}
+.fv-btn.pop{animation:fv-pop .45s ease-out}
+.fv-card{width:32px;height:32px;border-radius:50%;padding:0;flex:0 0 auto;letter-spacing:0}
+.fv-detail,.fv-page{border-radius:999px;padding:9px 15px;font-size:12px;letter-spacing:.02em}
+@keyframes fv-pop{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}

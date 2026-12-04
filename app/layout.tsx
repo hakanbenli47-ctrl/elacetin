@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import ConsentAnalytics from "@/components/ConsentAnalytics";
+import CustomerLayer from "@/components/CustomerLayer";
 import { SITE_URL } from "@/lib/site";
 
 const description = "Antalya merkezli Benli Kuruyemiş'te Antep fıstığı, kaju, fındık, badem, leblebi, çekirdek, kuru meyve ve karışık çerez çeşitleri. 250 g, 500 g, 1 kg ve 5 kg paket seçin; siparişinizi WhatsApp ile kolayca verin. Antalya içi kendi servisimizle 24 saatte teslim, diğer illere PTT Kargo.";
@@ -107,6 +108,6 @@ const jsonLd = {
 export default function RootLayout({ children }: Readonly<{children: React.ReactNode}>) {
   return <html lang="tr"><body>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-    {children}<ConsentAnalytics/>
+    {children}<ConsentAnalytics/><CustomerLayer/>
   </body></html>;
 }

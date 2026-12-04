@@ -3,7 +3,8 @@ import { randomUUID } from "node:crypto";
 import { isPersistent,dbRequest } from "./persistence";
 import { getDb } from "./db";
 export type ReviewStatus="pending"|"approved"|"rejected";
-export type Review={id:string;productId:string;name:string;rating:number;text:string;status:ReviewStatus;reply:string;createdAt:string;updatedAt:string};
+/** verified: yorumu yapan hesabın bu ürünü içeren teslim edilmiş bir siparişi var. customerSub ziyaretçilere gönderilmez. */
+export type Review={id:string;productId:string;name:string;rating:number;text:string;status:ReviewStatus;reply:string;createdAt:string;updatedAt:string;verified?:boolean;customerSub?:string};
 type Row={key:string;value:Review};
 export async function listReviews(admin=false):Promise<Review[]>{
  let rows:Review[];

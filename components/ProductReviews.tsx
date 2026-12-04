@@ -39,7 +39,7 @@ export default function ProductReviews({productId,productName,onPosted}:{product
   <div className="rv-section-head"><span>★ MÜŞTERİ DENEYİMLERİ</span><h3>{productName} yorumları</h3><RatingBadge summary={summary} large/></div>
   <div className="rv-reviews">
    {!ready?<p className="rv-empty">Değerlendirmeler yükleniyor...</p>:reviews.length===0?<p className="rv-empty">Henüz yayımlanmış bir yorum yok. İlk değerlendirmeyi siz bırakabilirsiniz.</p>:reviews.map(r=><article className="rv-review" key={r.id}>
-    <div className="rv-review-top"><div><strong>{r.name}</strong><small>{DATE(r.createdAt)}</small></div><span className="rv-review-stars" aria-label={r.rating+" / 5 yıldız"}>{"★".repeat(r.rating)}{"☆".repeat(5-r.rating)}</span></div>
+    <div className="rv-review-top"><div><strong>{r.name}</strong>{r.verified&&<em className="rv-verified" title="Bu ürünü satın alıp teslim almış bir müşteri">✓ Doğrulanmış alıcı</em>}<small>{DATE(r.createdAt)}</small></div><span className="rv-review-stars" aria-label={r.rating+" / 5 yıldız"}>{"★".repeat(r.rating)}{"☆".repeat(5-r.rating)}</span></div>
     <p>{r.text}</p>{r.reply&&<div className="rv-owner-reply"><strong>Benli Kuruyemiş yanıtladı</strong><p>{r.reply}</p></div>}
    </article>)}
   </div>

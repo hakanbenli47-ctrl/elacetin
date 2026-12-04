@@ -88,3 +88,5 @@
 .sp-footer p{margin:0 0 6px;line-height:1.7;opacity:.85}
 @media(max-width:900px){.sp-nav{display:none}.sp-product,.sp-details{grid-template-columns:1fr}.sp-footer{grid-template-columns:1fr}}
 @media(max-width:520px){.sp-weights{grid-template-columns:repeat(2,1fr)}.sp-actions>a:first-child{display:none}.sp-add{flex:1}}
+.sp-fav{margin:0 0 14px}
+.sp-also h2{margin-top:6px}

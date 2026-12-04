@@ -19,6 +19,8 @@ import type {BusinessInfo} from "@/lib/business";
 import {paymentInfo} from "@/lib/business";
 import LoginRequiredNotice from "@/components/LoginRequiredNotice";
 import PaymentInfoBox from "@/components/PaymentInfoBox";
+import FavoriteButton from "@/components/FavoriteButton";
+import {useFavorites} from "@/components/favorites-store";
 import "./home-extras.css";
 const PHONE="905515550302";
 const categories = ["Tümü", "Kuruyemiş", "Leblebi", "Çekirdek", "Kuru Meyve", "Karışık"] as const;
@@ -123,6 +125,7 @@ export default function Home({initialProducts,initialShop,business}:{initialProd
  const [notice,setNotice]=useState("");
  const [giftPop,setGiftPop]=useState<{id:number;name:string}|null>(null);
  const [legalOk,setLegalOk]=useState(false);
+ const favorites=useFavorites();
  const [googleConfigured,setGoogleConfigured]=useState(false);
  const [sessionChecked,setSessionChecked]=useState(false);
  const [loginPrompt,setLoginPrompt]=useState(false);
@@ -247,7 +250,7 @@ export default function Home({initialProducts,initialShop,business}:{initialProd
     <nav className="rev-desktop-links" aria-label="Ana menü"><a href="#urunler">Ürünler</a><a href="#koleksiyon">Koleksiyon</a><a href="#nasil-calisir">Nasıl sipariş verilir?</a><a href="#hakkimizda">Hakkımızda</a></nav>
     <div className="rev-header-actions">
      <button type="button" className="rev-icon-button rev-search-toggle" aria-label="Ürün arama alanına git" onClick={()=>document.getElementById("rev-search")?.focus()}><Icon type="search" size={21}/></button>
-     <a className="rev-login" href="/giris"><Icon type="user" size={19}/><span>{google?google.name.split(" ")[0]:"Giriş"}</span></a>
+     <a className="rev-icon-button bn-fav-link" href="/giris?sekme=favoriler" aria-label={"Favorilerim"+(favorites.ids.length?` (${favorites.ids.length})`:"")} title="Favorilerim"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 7 4.5c2 0 3.5 1.1 5 3 1.5-1.9 3-3 5-3 3.6 0 5.6 3.5 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2Z"/></svg>{favorites.ids.length>0&&<b>{favorites.ids.length}</b>}</a><a className="rev-login" href="/giris"><Icon type="user" size={19}/><span>{google?google.name.split(" ")[0]:"Giriş"}</span></a>
      <button type="button" className="rev-basket-button" data-track="cart_open" onClick={()=>window.location.assign("/sepet")}><Icon type="bag" size={20}/> <span>Sepetim</span><b>{count}</b></button>
      <button type="button" className="rev-menu-button" aria-label={menu?"Menüyü kapat":"Menüyü aç"} aria-expanded={menu} onClick={()=>setMenu(v=>!v)}><Icon type={menu?"x":"menu"} size={24}/></button>
     </div>
@@ -423,6 +426,7 @@ function ProductDetail({product:p,summary,campaignPercent,onClose,onAdd}:{produc
    <span className="bm-detail-kicker">BENLİ KURUYEMİŞ / {p.category.toLocaleUpperCase("tr-TR")}</span>
    <a className="bn-detail-pagelink" href={"/urun/"+p.slug}>Ürün sayfasını aç · paylaş ↗</a>
    <h2>{p.name}</h2>
+   <FavoriteButton productId={p.id} slug={p.slug} name={p.name} variant="detail" className="bn-detail-fav"/>
    <RatingBadge summary={summary} large/>
    <div className="bm-detail-highlight-row">{p.badge&&<span className="bm-detail-highlight-badge">{p.badge}</span>}{p.origin&&<span>{p.origin}</span>}{stockAvailable?<span className="bm-detail-available">● Stokta</span>:<span className="bm-detail-unavailable">Stokta yok</span>}</div>
    {(p.cardNote||p.description)&&<p className="bm-detail-intro">{p.cardNote||p.description}</p>}
@@ -464,7 +468,7 @@ function ProductCard({p,add,showDetails,summary,campaignPercent=0}:{p:Product;ad
    {campaignPercent>0&&<span className="bm-card-sale">-%{campaignPercent}</span>}
   </div>
   <div className="bm-product-body bm-card-info">
-   <div className="bm-card-category"><span>{p.category}</span>{p.origin&&<small>{p.origin}</small>}</div>
+   <div className="bm-card-category"><span>{p.category}</span>{p.origin&&<small>{p.origin}</small>}<FavoriteButton productId={p.id} slug={p.slug} name={p.name}/></div>
    <button type="button" data-track="product_open" className="bm-product-title" onClick={()=>showDetails(p)}>{p.name}</button>
    <button type="button" className="rv-card-rating-link" onClick={()=>showDetails(p)} aria-label={p.name+" müşteri puanları ve yorumları"}><RatingBadge summary={summary}/></button>
    {(p.cardNote||p.description)&&<p className="bm-card-subtitle">{p.cardNote||p.description}</p>}

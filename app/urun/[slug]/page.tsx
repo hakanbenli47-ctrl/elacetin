@@ -5,7 +5,8 @@ import StorePageShell from "@/components/StorePageShell";
 import ProductBuyBox from "@/components/ProductBuyBox";
 import ProductReviews from "@/components/ProductReviews";
 import JsonLd from "@/components/JsonLd";
-import { loadCatalog,campaignPercentFor,priceTable } from "@/lib/catalog-page";
+import { loadCatalog,campaignPercentFor,priceTable,alsoBought } from "@/lib/catalog-page";
+import FavoriteButton from "@/components/FavoriteButton";
 import { getBusinessInfoSafe } from "@/lib/business-db";
 import { categorySlug } from "@/lib/categories";
 import { absoluteImage } from "@/lib/public-products";
@@ -50,7 +51,8 @@ export default async function ProductPage({params}:Props){
  const {prices,originals}=priceTable(p,percent);
  const pictures=[p.image,...(p.images||[])].filter(Boolean);
  const rating=reviews[p.id];
- const related=products.filter(x=>x.id!==p.id&&x.category===p.category).slice(0,4);
+ const also=await alsoBought(p.id,products);
+ const related=products.filter(x=>x.id!==p.id&&x.category===p.category&&!also.some(a=>a.id===x.id)).slice(0,4);
  const offered=Object.values(prices).filter((v):v is number=>v!==null);
  const url=`${SITE_URL}/urun/${p.slug}`;
  const productSchema={
@@ -80,6 +82,7 @@ export default async function ProductPage({params}:Props){
    <div className="sp-info">
     <span className="sp-kicker">{p.category.toLocaleUpperCase("tr-TR")}{p.origin?" · "+p.origin:""}</span>
     <h1>{p.name}</h1>
+    <FavoriteButton productId={p.id} slug={p.slug} name={p.name} variant="page" className="sp-fav"/>
     {rating&&rating.count>0&&<p className="sp-rating" aria-label={`5 üzerinden ${rating.average} puan, ${rating.count} değerlendirme`}><span>{"★".repeat(Math.round(rating.average))}{"☆".repeat(5-Math.round(rating.average))}</span> {rating.average.toLocaleString("tr-TR")} · {rating.count} değerlendirme</p>}
     {(p.cardNote||p.description)&&<p className="sp-lead">{p.cardNote||p.description}</p>}
     <p className={"sp-stock "+(p.stock>0?"in":"out")}>{p.stock>0?"● Stokta":"Stokta yok"}{percent>0&&<> · <b>%{percent} kampanya indirimi</b></>}{(p.discount5kg||0)>0&&<> · 5 kg pakette %{p.discount5kg} avantaj</>}</p>
@@ -103,6 +106,7 @@ export default async function ProductPage({params}:Props){
    </div>
   </section>
   <section className="sp-reviews"><ProductReviews productId={p.id} productName={p.name}/></section>
+  {also.length>0&&<section className="sp-related sp-also"><span className="sp-kicker">MÜŞTERİLERİMİZİN SEÇİMİ</span><h2>Bu ürünü alanlar bunları da aldı</h2><div className="sp-grid">{also.map(r=>{const kg=priceTable(r,campaignPercentFor(r,shop)).prices["1000"];return <Link key={r.id} href={"/urun/"+r.slug} className="sp-card"><img src={r.image||"/images/nuts-fallback.svg"} alt={r.name} loading="lazy"/><span>{r.category}</span><strong>{r.name}</strong><em>{kg===null?"Fiyat sorunuz":money(kg)+" / 1 kg"}</em></Link>})}</div></section>}
   {related.length>0&&<section className="sp-related"><h2>{p.category} kategorisinden diğer ürünler</h2><div className="sp-grid">{related.map(r=>{const kg=priceTable(r,campaignPercentFor(r,shop)).prices["1000"];return <Link key={r.id} href={"/urun/"+r.slug} className="sp-card"><img src={r.image||"/images/nuts-fallback.svg"} alt={r.name} loading="lazy"/><span>{r.category}</span><strong>{r.name}</strong><em>{kg===null?"Fiyat sorunuz":money(kg)+" / 1 kg"}</em></Link>})}</div></section>}
  </StorePageShell>;
 }
